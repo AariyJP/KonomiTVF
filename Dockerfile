@@ -18,10 +18,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends aria2 ca-certif
 ## サードパーティーライブラリは変更が少ないので、先にダウンロード処理を実行してビルドキャッシュを効かせる
 WORKDIR /
 ## リリース版用
-RUN aria2c -x10 https://github.com/AariyJP/KonomiTVF/releases/download/v2026.11.26/thirdparty-linux.tar.xz
+RUN aria2c -x10 https://github.com/AariyJP/KonomiTVF/releases/download/v2026.11.30/thirdparty-linux.tar.xz
 RUN tar xvf thirdparty-linux.tar.xz
 ## 開発版 (0.xx.x-dev) 用
-# RUN aria2c -x10 https://nightly.link/tsukumijima/KonomiTV/actions/runs/39993380983/thirdparty-linux.tar.xz.zip
+# RUN aria2c -x10 https://nightly.link/tsukumijima/KonomiTV/actions/runs/42300249881/thirdparty-linux.tar.xz.zip
 # RUN unzip thirdparty-linux.tar.xz.zip && tar xvf thirdparty-linux.tar.xz
 
 # --------------------------------------------------------------------------------------------------------------

@@ -552,6 +552,13 @@ KonomiTV には、**安定版**と**開発版**の2種類があります。
 > そのためアップデーターの機能を完全に維持することが難しく、**当面はアップデーター (`2` および `5`) は最低限のメンテナンスのみ行っています。**  
 > アップデーターが正常に動作しない場合は、DB や設定ファイルをバックアップしてからアンインストールし、改めて新規インストールし直してください。
 
+> [!WARNING]  
+> **KonomiTV 0.14.1 のインストーラーには、Linux + Docker 環境で開発版にアップデートすると、最新の開発版ではなく古いバージョンに戻ってしまう不具合が存在します。**  
+> 開発版へのアップデート (`5`) を実行する前に、KonomiTV をインストールしたフォルダで次のコマンドを実行してください。
+> ```bash
+> sudo git fetch origin && sudo git checkout --force -B master origin/master
+> ```
+
 ### Windows
 
 [動作環境](#動作環境) に記載のとおり、Windows 10 以降の 64bit OS にのみ対応しています。  
@@ -584,6 +591,11 @@ Assets の下にある `KonomiTV-Installer.exe` をダウンロードしてく�
 > [!IMPORTANT]  
 > **セキュリティソフトの誤作動により、インストール途中にエラーが発生し、インストールに失敗することがあります。**  
 > その場合は一時的にセキュリティソフトのリアルタイムスキャンをオフにしたり、インストール先のフォルダをスキャン対象から除外してから、再度インストーラーを実行してみてください。
+
+> [!IMPORTANT]  
+> **Windows 11 のスマートアプリコントロールが有効な PC には、KonomiTV をインストールできません。**  
+> KonomiTV が利用する Python・FFmpeg・エンコーダーなどのプログラムには署名がないため、スマートアプリコントロールによって実行がブロックされます。  
+> [設定] → [プライバシーとセキュリティ] → [Windows セキュリティ] → [アプリとブラウザーの制御] → [スマートアプリコントロールの設定] から「オフ」に変更してから、インストーラーを実行してください。
 
 > [!WARNING]  
 > **`TEMP` / `TMP` の環境変数を RAM ディスクなど特殊な場所に変更している環境では、依存パッケージの展開に失敗してインストールできないことがあります。**  
@@ -657,7 +669,7 @@ Docker Compose は V1 と V2 の両方に対応していますが、できれば
 <img width="100%" src="https://user-images.githubusercontent.com/39271166/201463450-96bb686e-c5bb-493d-b907-57b5f51ac986.png"><br>
 
 ```bash
-curl -LO https://github.com/AariyJP/KonomiTVF/releases/download/v2026.11.26/KonomiTV-Installer.elf
+curl -LO https://github.com/AariyJP/KonomiTVF/releases/download/v2026.11.30/KonomiTV-Installer.elf
 chmod a+x KonomiTV-Installer.elf
 ./KonomiTV-Installer.elf
 ```

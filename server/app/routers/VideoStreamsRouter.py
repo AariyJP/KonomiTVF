@@ -106,7 +106,6 @@ async def VideoHLSPlaylistAPI(
         recorded_program,
         stream_quality.quality,
         stream_quality.encoding_options,
-        is_new_session_allowed = True,
     )
 
     # 映像・主音声と副音声は同じエンコード結果を共有し、プレイリストの種類だけをこの API で切り替える
@@ -164,7 +163,12 @@ async def VideoHLSSegmentAPI(
 
     # 品質とオプション指定に対応する録画視聴セッションを取得
     assert stream_quality.quality != 'original'
-    video_stream = VideoStream(session_id, recorded_program, stream_quality.quality, stream_quality.encoding_options)
+    video_stream = VideoStream(
+        session_id,
+        recorded_program,
+        stream_quality.quality,
+        stream_quality.encoding_options,
+    )
 
     # セグメントを取得（キャッシュキーはブラウザキャッシュ避けのための ID なので特に使わない）
     try:
@@ -232,7 +236,12 @@ async def VideoHLSBufferAPI(
 
     # 品質とオプション指定に対応する録画視聴セッションを取得
     assert stream_quality.quality != 'original'
-    video_stream = VideoStream(session_id, recorded_program, stream_quality.quality, stream_quality.encoding_options)
+    video_stream = VideoStream(
+        session_id,
+        recorded_program,
+        stream_quality.quality,
+        stream_quality.encoding_options,
+    )
 
     # バッファ範囲の変更を監視し、変更があればバッファ範囲をイベントストリームとして出力する
     async def generator():
@@ -289,12 +298,19 @@ async def VideoHLSKeepAliveAPI(
     """
     録画番組のストリーミング用 HLS セグメントの生成を継続するための API 。<br>
     ストリーミングセッションを維持するために、この API は録画番組の視聴を続けている間、定期的に呼び出さなければならない。<br>
-    この API が定期的に呼び出されなくなった場合、一定時間後にストリーミング用 HLS セグメントの生成が停止され、メモリ上のデータが破棄される。
+    この API が定期的に呼び出されなくなった場合、一定時間後にストリーミング用 HLS セグメントの生成が停止され、メモリ上のデータが破棄される。<br>
+    ストリーミングセッションは最後のリクエストから VideoStream.SESSION_TIMEOUT（既定では 10 秒）の間だけ維持されるため、これを十分に下回る間隔で呼び出す必要がある（公式クライアントの実装では 5 秒間隔で呼び出している）。<br>
+    セッションが破棄された後も、同じ session_id でリクエストすればセッションは作り直され、プレイリストを取り直さずに再生を継続できる。
     """
 
     # 品質とオプション指定に対応する録画視聴セッションを取得
     assert stream_quality.quality != 'original'
-    video_stream = VideoStream(session_id, recorded_program, stream_quality.quality, stream_quality.encoding_options)
+    video_stream = VideoStream(
+        session_id,
+        recorded_program,
+        stream_quality.quality,
+        stream_quality.encoding_options,
+    )
 
     # セッションのアクティブ状態を維持する
     video_stream.keepAlive()
@@ -344,7 +360,6 @@ async def VideoOfflineStreamAPI(
             recorded_program,
             stream_quality.quality,
             stream_quality.encoding_options,
-            is_new_session_allowed = True,
         )
         video_stream.getVirtualPlaylist()
 
