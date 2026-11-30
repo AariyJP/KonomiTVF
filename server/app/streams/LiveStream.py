@@ -280,21 +280,6 @@ class LiveStream:
         self._detached_live_encoding_task_refs.add(live_encoding_task_ref)
 
 
-    def startLiveEncodingTask(self, live_encoding_task: LiveEncodingTask) -> None:
-        """
-        LiveEncodingTask を非同期で実行し、現在実行中のエンコードタスクとして参照を保持する
-
-        Args:
-            live_encoding_task (LiveEncodingTask): 実行する LiveEncodingTask のインスタンス
-        """
-
-        # エンコードタスクを非同期で実行し、現在実行中のエンコードタスクとして登録する
-        ## エンコードタスク自身が再起動 (Restart) する際もここを経由させないと、再起動後のタスクを connect() が把握できず、
-        ## 次の接続時に終了処理中の前回タスクを待たずにチューナーを使い回してしまい、チューナーがリークする
-        self._live_encoding_task_ref = asyncio.create_task(live_encoding_task.run())
-        self.__registerLiveEncodingTaskRef(self._live_encoding_task_ref)
-
-
     @classmethod
     def getAllLiveStreams(cls) -> list[LiveStream]:
         """
@@ -365,6 +350,25 @@ class LiveStream:
                 viewer_count += live_stream.getStatus().client_count
 
         return viewer_count
+
+
+    def startLiveEncodingTask(self, live_encoding_task: LiveEncodingTask) -> None:
+        """
+        LiveEncodingTask を非同期で実行し、現在実行中のエンコードタスクとして参照を保持する
+
+        Args:
+            live_encoding_task (LiveEncodingTask): 実行する LiveEncodingTask のインスタンス
+        """
+
+        # 差し替え前のタスクがまだ終了していない場合は、完了時に解放されるよう退避セットへ強参照を移す
+        if self._live_encoding_task_ref is not None and self._live_encoding_task_ref.done() is False:
+            self.__detachLiveEncodingTaskRef(self._live_encoding_task_ref)
+
+        # エンコードタスクを非同期で実行し、現在実行中のエンコードタスクとして登録する
+        ## エンコードタスク自身が再起動 (Restart) する際もここを経由させることで、
+        ## 再起動後のタスクも connect() からのキャンセル・終了待機の対象として正しく追跡できる
+        self._live_encoding_task_ref = asyncio.create_task(live_encoding_task.run())
+        self.__registerLiveEncodingTaskRef(self._live_encoding_task_ref)
 
 
     async def connect(self, client_type: Literal['mpegts']) -> LiveStreamClient:
