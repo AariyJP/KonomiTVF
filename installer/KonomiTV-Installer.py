@@ -35,7 +35,7 @@ from Utils import (
 
 
 # インストール or アップデート対象の KonomiTV バージョン
-TARGET_VERSION = '2026.11.30'
+TARGET_VERSION = '2026.12.27'
 
 def ShowHeader():
     print(Padding(Rule(
